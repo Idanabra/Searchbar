@@ -6,7 +6,7 @@
 <title>Search</title>
 <style>
   body { margin: 0; padding: 16px; font-family: "72", "Segoe UI", Arial, sans-serif; font-size: 14px; color: #1d2d3e; }
-  form { display: flex; gap: 8px; max-width: 560px; }
+  .search { display: flex; gap: 8px; max-width: 560px; }
   input { flex: 1; height: 36px; padding: 0 12px; font: inherit; border: 1px solid #bcc3ca; border-radius: 6px; }
   input:focus { outline: 2px solid #0a6ed1; outline-offset: 1px; }
   button { height: 36px; padding: 0 18px; font: inherit; font-weight: 600; color: #fff; background: #0a6ed1; border: none; border-radius: 6px; cursor: pointer; }
@@ -16,14 +16,15 @@
 </head>
 <body>
 
-<form onsubmit="triggerSearchEvent(); return false;">
-  <input type="search" id="searchTerm" placeholder="Search…" aria-label="Search term" autocomplete="off">
-  <button type="submit">Search</button>
-</form>
+<div class="search" role="search">
+  <input type="search" id="searchTerm" placeholder="Search…" aria-label="Search term" autocomplete="off"
+         onkeydown="if (event.key === 'Enter') triggerSearchEvent();">
+  <button type="button" onclick="triggerSearchEvent();">Search</button>
+</div>
 <div id="version"></div>
 
 <script>
-var APP_VERSION = "1.5.0";
+var APP_VERSION = "1.6.0";
 document.getElementById("version").textContent = "Version " + APP_VERSION;
 
 function triggerSearchEvent() {
