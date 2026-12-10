@@ -12,6 +12,10 @@
   button { height: 36px; padding: 0 18px; font: inherit; font-weight: 600; color: #fff; background: #0a6ed1; border: none; border-radius: 6px; cursor: pointer; }
   button:hover { background: #0854a0; }
   #version { margin-top: 6px; font-size: 12px; color: #556b82; }
+  #log { display: none; max-width: 560px; max-height: 260px; overflow: auto; margin-top: 12px; padding: 8px 10px;
+         font: 12px/1.5 Consolas, "Courier New", monospace; background: #f5f7f9; border: 1px solid #bcc3ca;
+         border-radius: 6px; white-space: pre-wrap; word-break: break-word; }
+  #log .err { color: #b00020; }
 </style>
 </head>
 <body>
@@ -22,17 +26,44 @@
   <button type="button" onclick="triggerSearchEvent();">Search</button>
 </div>
 <div id="version"></div>
+<div id="log"></div>
 
 <script>
-var APP_VERSION = "1.6.0";
+var APP_VERSION = "1.7.0";
 document.getElementById("version").textContent = "Version " + APP_VERSION;
+
+function log(text, isError) {
+  var box = document.getElementById("log");
+  var line = document.createElement("div");
+  if (isError) line.className = "err";
+  line.textContent = "[" + new Date().toLocaleTimeString("en-GB") + "] " + text;
+  box.appendChild(line);
+  box.style.display = "block";
+  box.scrollTop = box.scrollHeight;
+}
 
 function triggerSearchEvent() {
   var term = document.getElementById("searchTerm").value.trim();
-  if (!term) return;
+  if (!term) { log("Search clicked with an empty box. Nothing sent.", true); return; }
   var event = {event: "CM5140.magiccom.Searchbar", operation: "search", params: {$search: term}};
-  window.parent.postMessage(event, '*');
+  if (window.parent === window) {
+    log("Not running inside a mashup (no parent window). Not sent:\n" + JSON.stringify(event, null, 2), true);
+    return;
+  }
+  try {
+    window.parent.postMessage(event, '*');
+    log("Sent to SAP:\n" + JSON.stringify(event, null, 2));
+  } catch (err) {
+    log("Send failed: " + (err && err.message ? err.message : err), true);
+  }
 }
+
+// Show any reply sent back to this page.
+window.addEventListener("message", function (e) {
+  if (e.source === window) return;
+  var data; try { data = JSON.stringify(e.data, null, 2); } catch (x) { data = String(e.data); }
+  log("Received from " + (e.origin || "unknown") + ":\n" + data);
+});
 </script>
 
 </body>
