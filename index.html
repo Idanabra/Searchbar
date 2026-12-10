@@ -96,7 +96,20 @@
   }
 
   // Event name / operation from the SAP custom extended search mashup.
-  var SEARCH_EVENT = "mashup100.magiccom.customExtendedSearch";
+  // Your event in SAP: name "Searchbar", ID "CM5138".
+  // Pattern assumed from SAP's sample "mashup100.magiccom.customExtendedSearch":
+  //   mashup100.<event ID>.<event name>
+  // SAP's original sample value: "mashup100.magiccom.customExtendedSearch"
+  var EVENT_ID   = "CM5138";
+  var EVENT_NAME = "Searchbar";
+  var SEARCH_EVENT = "mashup100." + EVENT_ID + "." + EVENT_NAME;
+
+  // Test other event names without re-uploading: add ?event=... to the mashup URL,
+  // e.g. index.html?event=mashup100.magiccom.customExtendedSearch
+  try {
+    var eventOverride = new URLSearchParams(window.location.search).get("event");
+    if (eventOverride) SEARCH_EVENT = eventOverride;
+  } catch (e) {}
   var SEARCH_OPERATION = "search";
   // -------------------------------------------------------------------------
 
@@ -115,7 +128,8 @@
       console.log("[Search mashup] Would send:", buildEvent(term));
       return;
     }
-    window.parent.postMessage(buildEvent(term), SAP_TENANT_ORIGIN);
+    // Same call as SAP's sample, with the typed text in place of "alex".
+    window.parent.postMessage(buildEvent(term), '*');
     setStatus('Searching for "' + term + '"…', "ok");
   }
 
