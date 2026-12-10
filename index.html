@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom Extended Search</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #1d2d3e;
+    --muted: #556b82;
+    --line: #bcc3ca;
+    --accent: #0a6ed1;
+    --accent-dark: #0854a0;
+    --error: #b00020;
+    --ok: #256f3a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px;
+    font-family: "72", "Segoe UI", Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--bg);
+  }
+  form { display: flex; gap: 8px; max-width: 560px; }
+  label.sr-only {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  input[type="search"] {
+    flex: 1;
+    height: 36px;
+    padding: 0 12px;
+    font: inherit;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  input[type="search"]:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--accent);
+  }
+  button {
+    height: 36px;
+    padding: 0 18px;
+    font: inherit;
+    font-weight: 600;
+    color: #fff;
+    background: var(--accent);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  button:hover { background: var(--accent-dark); }
+  button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  #status { margin-top: 8px; min-height: 18px; font-size: 13px; color: var(--muted); }
+  #status.error { color: var(--error); }
+  #status.ok { color: var(--ok); }
+</style>
+</head>
+<body>
+
+<form id="searchForm" role="search" novalidate>
+  <label class="sr-only" for="searchTerm">Search term</label>
+  <input type="search" id="searchTerm" placeholder="Search…" autocomplete="off" autofocus>
+  <button type="submit">Search</button>
+</form>
+<div id="status" role="status" aria-live="polite"></div>
+
+<script>
+  // ---- Configuration -------------------------------------------------------
+  // Connection details for the SAP Sales Cloud DEMO tenant.
+  // NOTE: anyone who can open this page can read these values.
+  var SAP_CONNECTION = {
+    baseUrl:  "https://my1001209.de1.demo.crm.cloud.sap/",
+    user:     "TECH_USER",
+    password: "A@brfd$a2026!12312135^$#331234BVTR$dsfa"
+  };
+
+  // Origin of the SAP Sales Cloud tenant that hosts this mashup.
+  // Messages are sent only to this origin (safer than '*').
+  var SAP_TENANT_ORIGIN = new URL(SAP_CONNECTION.baseUrl).origin;
+
+  // Optional helper for direct API calls to the tenant with basic auth.
+  // Example: sapFetch("sap/c4c/api/v1/account-service/accounts?$search=alex")
+  function sapFetch(path, options) {
+    options = options || {};
+    options.headers = Object.assign({
+      "Authorization": "Basic " + btoa(SAP_CONNECTION.user + ":" + SAP_CONNECTION.password),
+      "Accept": "application/json"
+    }, options.headers || {});
+    return fetch(SAP_CONNECTION.baseUrl + path, options);
+  }
+
+  // Event name / operation from the SAP custom extended search mashup.
+  var SEARCH_EVENT = "mashup100.magiccom.customExtendedSearch";
+  var SEARCH_OPERATION = "search";
+  // -------------------------------------------------------------------------
+
+  var form = document.getElementById("searchForm");
+  var input = document.getElementById("searchTerm");
+  var statusEl = document.getElementById("status");
+
+  function setStatus(text, kind) {
+    statusEl.textContent = text;
+    statusEl.className = kind || "";
+  }
+
+  function triggerSearchEvent(term) {
+    if (window.parent === window) {
+      setStatus("Not running inside SAP Sales Cloud – open this page as a mashup.", "error");
+      console.log("[Search mashup] Would send:", buildEvent(term));
+      return;
+    }
+    window.parent.postMessage(buildEvent(term), SAP_TENANT_ORIGIN);
+    setStatus('Searching for "' + term + '"…', "ok");
+  }
+
+  function buildEvent(term) {
+    return {
+      event: SEARCH_EVENT,
+      operation: SEARCH_OPERATION,
+      params: { $search: term }
+    };
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var term = input.value.trim();
+    if (!term) {
+      setStatus("Enter a search term.", "error");
+      input.focus();
+      return;
+    }
+    triggerSearchEvent(term);
+  });
+
+  // Optional: log any replies sent back from the SAP tenant.
+  window.addEventListener("message", function (e) {
+    if (e.origin !== SAP_TENANT_ORIGIN) return;
+    console.log("[Search mashup] Message from SAP:", e.data);
+  });
+</script>
+
+</body>
+</html>
