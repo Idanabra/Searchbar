@@ -93,7 +93,7 @@
 <script>
   // ---- Configuration -------------------------------------------------------
   // Page version, shown below the search bar. Bump it on every change.
-  var APP_VERSION = "1.1.0";
+  var APP_VERSION = "1.2.0";
   // Connection details for the SAP Sales Cloud DEMO tenant.
   // NOTE: anyone who can open this page can read these values.
   var SAP_CONNECTION = {
@@ -119,15 +119,13 @@
 
   // Event name / operation from the SAP custom extended search mashup.
   // Your event in SAP: name "Searchbar", ID "CM5138".
-  // Pattern assumed from SAP's sample "mashup100.magiccom.customExtendedSearch":
-  //   mashup100.<event ID>.<event name>
-  // SAP's original sample value: "mashup100.magiccom.customExtendedSearch"
+  // Format: <event ID>.magiccom.<event name>  ->  "CM5138.magiccom.Searchbar"
   var EVENT_ID   = "CM5138";
   var EVENT_NAME = "Searchbar";
-  var SEARCH_EVENT = "mashup100." + EVENT_ID + "." + EVENT_NAME;
+  var SEARCH_EVENT = EVENT_ID + ".magiccom." + EVENT_NAME;
 
   // Test other event names without re-uploading: add ?event=... to the mashup URL,
-  // e.g. index.html?event=mashup100.magiccom.customExtendedSearch
+  // e.g. index.html?event=CM5138.magiccom.Searchbar
   try {
     var eventOverride = new URLSearchParams(window.location.search).get("event");
     if (eventOverride) SEARCH_EVENT = eventOverride;
