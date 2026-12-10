@@ -1,70 +1,32 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Search</title>
 <style>
-  body { margin: 0; padding: 16px; font-family: "72", "Segoe UI", Arial, sans-serif; font-size: 14px; color: #1d2d3e; }
-  .search { display: flex; gap: 8px; max-width: 560px; }
-  input { flex: 1; height: 36px; padding: 0 12px; font: inherit; border: 1px solid #bcc3ca; border-radius: 6px; }
-  input:focus { outline: 2px solid #0a6ed1; outline-offset: 1px; }
-  button { height: 36px; padding: 0 18px; font: inherit; font-weight: 600; color: #fff; background: #0a6ed1; border: none; border-radius: 6px; cursor: pointer; }
-  button:hover { background: #0854a0; }
-  #version { margin-top: 6px; font-size: 12px; color: #556b82; }
-  #log { display: none; max-width: 560px; max-height: 260px; overflow: auto; margin-top: 12px; padding: 8px 10px;
-         font: 12px/1.5 Consolas, "Courier New", monospace; background: #f5f7f9; border: 1px solid #bcc3ca;
-         border-radius: 6px; white-space: pre-wrap; word-break: break-word; }
-  #log .err { color: #b00020; }
+  body { margin: 0; padding: 4px; font-family: Arial, sans-serif; }
+  .search-btn {
+    padding: 4px 12px;
+    font-size: 12px;
+    border: 1px solid #0a6ed1;
+    border-radius: 4px;
+    background: #0a6ed1;
+    color: #fff;
+    cursor: pointer;
+  }
+  .search-btn:hover { background: #085caf; }
 </style>
+<script>
+function triggerSearchEvent() {
+    var event = {
+        event: "CM5140.magiccom.Searchbar",
+        operation: "search",
+        params: { $search: "AA" }
+    };
+    window.parent.postMessage(event, '*');
+}
+</script>
 </head>
 <body>
-
-<div class="search" role="search">
-  <input type="search" id="searchTerm" placeholder="Search…" aria-label="Search term" autocomplete="off"
-         onkeydown="if (event.key === 'Enter') triggerSearchEvent();">
-  <button type="button" onclick="triggerSearchEvent();">Search</button>
-</div>
-<div id="version"></div>
-<div id="log"></div>
-
-<script>
-var APP_VERSION = "1.7.0";
-document.getElementById("version").textContent = "Version " + APP_VERSION;
-
-function log(text, isError) {
-  var box = document.getElementById("log");
-  var line = document.createElement("div");
-  if (isError) line.className = "err";
-  line.textContent = "[" + new Date().toLocaleTimeString("en-GB") + "] " + text;
-  box.appendChild(line);
-  box.style.display = "block";
-  box.scrollTop = box.scrollHeight;
-}
-
-function triggerSearchEvent() {
-  var term = document.getElementById("searchTerm").value.trim();
-  if (!term) { log("Search clicked with an empty box. Nothing sent.", true); return; }
-  var event = {event: "CM5140.magiccom.Searchbar", operation: "search", params: {$search: term}};
-  if (window.parent === window) {
-    log("Not running inside a mashup (no parent window). Not sent:\n" + JSON.stringify(event, null, 2), true);
-    return;
-  }
-  try {
-    window.parent.postMessage(event, '*');
-    log("Sent to SAP:\n" + JSON.stringify(event, null, 2));
-  } catch (err) {
-    log("Send failed: " + (err && err.message ? err.message : err), true);
-  }
-}
-
-// Show any reply sent back to this page.
-window.addEventListener("message", function (e) {
-  if (e.source === window) return;
-  var data; try { data = JSON.stringify(e.data, null, 2); } catch (x) { data = String(e.data); }
-  log("Received from " + (e.origin || "unknown") + ":\n" + data);
-});
-</script>
-
+  <input type="button" class="search-btn" value="Search" onclick="triggerSearchEvent();" />
 </body>
 </html>
